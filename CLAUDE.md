@@ -64,7 +64,7 @@ make run          # cargo run
 
 Feature branch → PR to `master` → merge. Never commit directly to `master`.
 
-`.maintainer.yaml` sets `autoRelease: true`: add bullets under `## Unreleased` in `CHANGELOG.md` with a conventional prefix (`feat:`, `fix:`, `docs:`, `chore:`), and the releaser rewrites the header and tags after merge. **Never hand-tag or rename `## Unreleased` yourself** — that races the releaser.
+`.maintainer.yaml` sets `autoRelease: true` and `changelog: from-commits`: the releaser builds the changelog section from the commit subjects since the last tag, then tags. Use conventional prefixes; `feat:`, `fix:`, `perf:` and `revert:` commits are released, others are not. **Never edit `CHANGELOG.md`, add `## Unreleased` or tag by hand** — a `## Unreleased` heading switches the repo back to the hand-written path.
 
 ## When Changing This Repo
 

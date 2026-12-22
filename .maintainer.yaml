@@ -11,6 +11,10 @@
 # as an APPROVE review (counts toward branch-protection); false/absent demotes it
 # to a COMMENT. Replaces the legacy .pr-reviewer.yaml (removed in a follow-up once
 # the new pr-reviewer image is deployed to prod).
+# changelog: from-commits — the release builds its version section from the
+# commit subjects since the last tag instead of renaming a hand-written
+# `## Unreleased`. Keep it a scalar on one line: the coding plugin greps for it.
+changelog: from-commits
 release:
   autoRelease: true
   changelogRewrite: false
