@@ -1,0 +1,13 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+Please choose versions by [Semantic Versioning](http://semver.org/).
+
+- MAJOR version when you make incompatible API changes,
+- MINOR version when you add functionality in a backwards-compatible manner, and
+- PATCH version when you make backwards-compatible bug fixes.
+
+## Unreleased
+
+- feat: Add the Rust service skeleton — axum service with `/healthz`, `/readiness`, `/version` and `/metrics`, startup-validated configuration, JSON logs, graceful shutdown that keeps accepting connections while readiness reports 503, split Makefiles, multi-stage non-root Dockerfile, k8s manifests and CI

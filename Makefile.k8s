@@ -1,0 +1,28 @@
+# Included by k8s/Makefile. The values come from make (Makefile.variables and
+# example.env, both exported), not from sourcing example.env in the recipe: that
+# would undo an override like `make buca DOCKER_REGISTRY=...` for the manifests
+# only, and the Deployment would point at an image nobody pushed.
+
+.PHONY: render
+# Print the manifests as `apply` sends them (includes resolved secrets, if any)
+render: check-env
+	@bash -euo pipefail -c 'for file in *.yaml; do echo "---"; teamvault-cli config parse < "$$file"; done'
+
+.PHONY: check-env
+# The renderer turns an unset variable into an empty string without an error,
+# so check first that every variable used in a manifest has a value.
+check-env:
+	@command -v teamvault-cli >/dev/null 2>&1 || { echo "teamvault-cli not on PATH" >&2; exit 1; }
+	@missing=0; \
+	for name in $$(grep -hoE '"[A-Z0-9_]+" *\| *env' *.yaml | cut -d'"' -f2 | sort -u); do \
+		if [ -z "$$(printenv "$$name")" ]; then \
+			echo "$$name is used in k8s/*.yaml but has no value, set it in example.env" >&2; \
+			missing=1; \
+		fi; \
+	done; \
+	exit $$missing
+
+.PHONY: apply
+# Stops at the first manifest that cannot be rendered or applied
+apply: check-env
+	bash -euo pipefail -c 'for file in *.yaml; do teamvault-cli config parse < "$$file" | kubectl apply --context="$$CLUSTER_CONTEXT" -f -; done'

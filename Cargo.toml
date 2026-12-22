@@ -1,0 +1,40 @@
+[package]
+name = "rust-skeleton"
+description = "Rust microservice skeleton"
+# Releases are git tags cut from CHANGELOG.md. /version reports the BUILD_*
+# values of the image build, never this field.
+version = "0.0.0"
+edition = "2024"
+# Keep in step with rust-toolchain.toml and the Dockerfile (tests/consistency.rs).
+rust-version = "1.100"
+license = "BSD-2-Clause"
+repository = "https://github.com/bborbe/rust-skeleton"
+publish = false
+
+[dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "macros", "matched-path", "tokio"] }
+clap = { version = "4", default-features = false, features = ["derive", "env", "error-context", "help", "std", "usage"] }
+# Without the default `protobuf` feature: only the text format is served.
+prometheus = { version = "0.14", default-features = false }
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+tower-http = { version = "0.7", default-features = false, features = ["catch-panic"] }
+tracing = { version = "0.1", default-features = false, features = ["std"] }
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "json", "std"] }
+
+[dev-dependencies]
+http-body-util = "0.1"
+serde_json = "1"
+tokio = { version = "1", features = ["io-util"] }
+tower = { version = "0.5", default-features = false, features = ["util"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+expect_used = "deny"
+unwrap_used = "deny"
+
+[profile.release]
+lto = "thin"

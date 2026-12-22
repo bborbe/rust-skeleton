@@ -1,0 +1,53 @@
+.PHONY: precommit
+# Run all precommit checks (install is defined in the main Makefile)
+precommit: install format test check
+	@echo "All precommit checks passed"
+
+.PHONY: format
+# Format code
+format:
+	cargo fmt --all
+
+.PHONY: formatcheck
+# Verify formatting without rewriting
+formatcheck:
+	cargo fmt --all -- --check
+
+.PHONY: lint
+# Lint code, warnings are errors
+lint:
+	cargo clippy --locked --all-targets -- -D warnings
+
+.PHONY: test
+# Run tests
+test:
+	cargo test --locked
+
+.PHONY: check
+# Lint, formatting and security gates
+check: lint formatcheck audit trivy
+
+.PHONY: audit
+# Dependency vulnerabilities from the RustSec advisory database. Warnings
+# (unmaintained, yanked) are printed but do not fail the build.
+audit:
+	@if [ "$$(cargo audit --version 2>/dev/null | awk '{print $$NF}')" != "$(CARGO_AUDIT_VERSION)" ]; then \
+		echo "cargo-audit $(CARGO_AUDIT_VERSION) not found, run: make install" >&2; \
+		exit 1; \
+	fi
+	cargo audit
+
+.PHONY: trivy
+# Filesystem scan: dependency vulns (reads Cargo.lock) + secret detection.
+# Same invocation as the sibling skeletons, so behaviour is consistent across
+# languages.
+trivy:
+	trivy fs \
+	--db-repository ghcr.io/aquasecurity/trivy-db \
+	$(if $(wildcard .trivyignore),--ignorefile .trivyignore,$(if $(wildcard $(ROOTDIR)/.trivyignore),--ignorefile $(ROOTDIR)/.trivyignore,)) \
+	--scanners vuln,secret \
+	--skip-dirs target \
+	--quiet \
+	--no-progress \
+	--disable-telemetry \
+	--exit-code 1 .

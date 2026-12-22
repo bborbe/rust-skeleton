@@ -1,0 +1,6 @@
+# Read by rustup (CI, most machines). A Homebrew cargo ignores this file and uses
+# its own version. The Dockerfile pins the same version (tests/consistency.rs).
+[toolchain]
+channel = "1.100.1"
+profile = "minimal"
+components = ["clippy", "rustfmt"]

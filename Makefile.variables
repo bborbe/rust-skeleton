@@ -1,0 +1,9 @@
+# The image is $(DOCKER_REGISTRY)/$(SERVICE):$(BRANCH) for the build and for the
+# manifests. SERVICE and BRANCH live here, because both the root Makefile and
+# k8s/Makefile include this file, and are exported for the template renderer.
+SERVICE = bborbe/rust-skeleton
+BRANCH ?= $(shell git rev-parse --abbrev-ref HEAD | tr '/' '-')
+ROOTDIR ?= $(shell git rev-parse --show-toplevel)
+
+export SERVICE
+export BRANCH
