@@ -8,6 +8,10 @@ Please choose versions by [Semantic Versioning](http://semver.org/).
 - MINOR version when you add functionality in a backwards-compatible manner, and
 - PATCH version when you make backwards-compatible bug fixes.
 
+## Unreleased
+
+- fix: Restore hand-written changelog releases by dropping the from-commits opt-in
+
 ## v0.2.0
 
 - **feat** — a2ca6c3 opt into commit-built changelog sections
